@@ -102,24 +102,33 @@ class Config
         return (string)($this->scopeConfig->getValue('priyank_geoip/popup/style', ScopeInterface::SCOPE_STORE, $storeId) ?: PopupStyle::MODAL);
     }
 
+    public function isShowPopupFlag(?int $storeId = null): bool
+    {
+        return $this->scopeConfig->isSetFlag('priyank_geoip/popup/show_flag', ScopeInterface::SCOPE_STORE, $storeId);
+    }
+
     public function getPopupTitle(?int $storeId = null): string
     {
-        return (string)($this->scopeConfig->getValue('priyank_geoip/popup/title', ScopeInterface::SCOPE_STORE, $storeId) ?: __('Switch Store & Language?'));
+        $val = (string)($this->scopeConfig->getValue('priyank_geoip/popup/title', ScopeInterface::SCOPE_STORE, $storeId) ?: 'Switch Store & Language?');
+        return (string)__($val);
     }
 
     public function getPopupMessage(?int $storeId = null): string
     {
-        return (string)($this->scopeConfig->getValue('priyank_geoip/popup/message', ScopeInterface::SCOPE_STORE, $storeId) ?: __('We noticed you are visiting from {country}. Would you like to switch to our {store} store?'));
+        $val = (string)($this->scopeConfig->getValue('priyank_geoip/popup/message', ScopeInterface::SCOPE_STORE, $storeId) ?: 'We noticed you are visiting from {country}. Would you like to switch to our {store} store?');
+        return (string)__($val);
     }
 
     public function getPopupAcceptLabel(?int $storeId = null): string
     {
-        return (string)($this->scopeConfig->getValue('priyank_geoip/popup/accept_label', ScopeInterface::SCOPE_STORE, $storeId) ?: __('Switch Store'));
+        $val = (string)($this->scopeConfig->getValue('priyank_geoip/popup/accept_label', ScopeInterface::SCOPE_STORE, $storeId) ?: 'Switch Store');
+        return (string)__($val);
     }
 
     public function getPopupDeclineLabel(?int $storeId = null): string
     {
-        return (string)($this->scopeConfig->getValue('priyank_geoip/popup/decline_label', ScopeInterface::SCOPE_STORE, $storeId) ?: __('Stay Here'));
+        $val = (string)($this->scopeConfig->getValue('priyank_geoip/popup/decline_label', ScopeInterface::SCOPE_STORE, $storeId) ?: 'Stay Here');
+        return (string)__($val);
     }
 
     public function isIgnoreBots(?int $storeId = null): bool

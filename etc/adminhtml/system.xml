@@ -98,6 +98,11 @@
                     <label>Popup Display Style</label>
                     <source_model>Priyank\GeoIpRedirect\Model\Config\Source\PopupStyle</source_model>
                 </field>
+                <field id="show_flag" translate="label comment" type="select" sortOrder="15" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Show Country Flag</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>Displays the visitor's crisp SVG country flag in the popup header and store switch button.</comment>
+                </field>
                 <field id="title" translate="label" type="text" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
                     <label>Popup Title</label>
                 </field>

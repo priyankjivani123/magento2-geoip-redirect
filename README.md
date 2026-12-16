@@ -13,8 +13,8 @@ A lightweight, **Full Page Cache / Varnish-safe**, **Hyvä Themes (Strict CSP) &
   - **Country → Store View** matrix (preserves equivalent page path when switching store views).
   - **Country → Custom URL** matrix (redirect specific countries to external domains or custom landing pages).
   - **Country → Currency** matrix (automatic display currency switch).
-- **Automatic Redirect or Confirmation Popup:**
-  - Choose between **Automatic Redirect** or a clean **Confirmation Popup** (Centered Modal or Top Bar) with customizable `{country}`, `{store}`, and `{currency}` placeholders.
+- **Automatic Redirect or Confirmation Popup (with Country Flags):**
+  - Choose between **Automatic Redirect** or a clean **Confirmation Popup** (Centered Modal or Top Bar) featuring crisp **inline SVG country flags** (zero external CDN/CSP issues, works identically on Windows/macOS/iOS/Android) with customizable `{country}`, `{store}`, and `{currency}` placeholders.
   - **First-Visit & Manual Switch Respect:** Stores visitor choice in `priyank_geoip_decided` cookie and hooks into Magento's store switcher so manual switches are never overridden.
 - **SEO & Restrictions:**
   - Built-in crawler ignore list (`Googlebot`, `Google-Extended`, `Bingbot`, `GPTBot`, `OAI-SearchBot`, etc.) + customizable User Agents.

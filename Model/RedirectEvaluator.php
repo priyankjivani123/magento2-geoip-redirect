@@ -197,12 +197,52 @@ class RedirectEvaluator
         ];
         $result['popup'] = [
             'style' => $this->config->getPopupStyle($storeId),
+            'show_flag' => $this->config->isShowPopupFlag($storeId),
+            'country_code' => $result['country_code'],
+            'country_name' => $result['country_name'] ?: $result['country_code'],
+            'target_flag_code' => $this->resolveStoreFlagCode($result['target_store_code'], $result['country_code']),
             'title' => strtr($this->config->getPopupTitle($storeId), $replacements),
             'message' => strtr($this->config->getPopupMessage($storeId), $replacements),
             'accept_label' => strtr($this->config->getPopupAcceptLabel($storeId), $replacements),
             'decline_label' => strtr($this->config->getPopupDeclineLabel($storeId), $replacements),
         ];
         return $result;
+    }
+
+    private function resolveStoreFlagCode(string $storeCode, string $fallbackCountryCode): string
+    {
+        $code = strtolower(trim($storeCode));
+        $map = [
+            'en' => 'GB',
+            'uk' => 'GB',
+            'us' => 'US',
+            'de' => 'DE',
+            'it' => 'IT',
+            'fr' => 'FR',
+            'es' => 'ES',
+            'nl' => 'NL',
+            'pl' => 'PL',
+            'pt' => 'PT',
+            'at' => 'AT',
+            'ch' => 'CH',
+            'se' => 'SE',
+            'no' => 'NO',
+            'dk' => 'DK',
+            'fi' => 'FI',
+            'cz' => 'CZ',
+            'ro' => 'RO',
+            'hu' => 'HU',
+            'gr' => 'GR',
+            'jp' => 'JP',
+        ];
+        if (isset($map[$code])) {
+            return $map[$code];
+        }
+        $prefix = explode('_', $code)[0];
+        if (isset($map[$prefix])) {
+            return $map[$prefix];
+        }
+        return strtoupper($fallbackCountryCode);
     }
 
     private function stripInternalQueryParams(string $path): string
