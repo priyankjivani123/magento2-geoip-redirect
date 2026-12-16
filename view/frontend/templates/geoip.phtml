@@ -1,0 +1,291 @@
+<?php
+/**
+ * Copyright (c) 2026 Priyank Jivani. All rights reserved.
+ *
+ * FPC/Varnish-safe GeoIP Redirect & Confirmation Popup component.
+ * Compatible with both Hyvä Themes (Strict CSP) and Magento Luma (zero jQuery/RequireJS dependency).
+ */
+
+declare(strict_types=1);
+
+use Magento\Framework\Escaper;
+use Magento\Framework\View\Element\Template;
+use Priyank\GeoIpRedirect\ViewModel\GeoIpConfig;
+
+/** @var Template $block */
+/** @var Escaper $escaper */
+/** @var GeoIpConfig|null $viewModel */
+$viewModel = $block->getData('view_model');
+if (!$viewModel || !$viewModel->isEnabled()) {
+    return;
+}
+
+$cfg = $viewModel->getClientConfig();
+?>
+<style>
+.priyank-geoip-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 99990;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(3px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+}
+.priyank-geoip-modal {
+    width: min(440px, 100%);
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 24px;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.28);
+    color: #111827;
+    font-family: inherit;
+    position: relative;
+}
+.priyank-geoip-topbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 99990;
+    background: #111827;
+    color: #ffffff;
+    padding: 12px 20px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+.priyank-geoip-title {
+    margin: 0 0 8px 0;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: #111827;
+}
+.priyank-geoip-msg {
+    margin: 0 0 18px 0;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #374151;
+}
+.priyank-geoip-topbar .priyank-geoip-msg {
+    margin: 0;
+    color: #f3f4f6;
+}
+.priyank-geoip-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+}
+.priyank-geoip-btn {
+    border-radius: 8px;
+    padding: 10px 18px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: opacity 0.15s ease, background 0.15s ease;
+}
+.priyank-geoip-btn--accept {
+    background: #111827;
+    color: #ffffff;
+}
+.priyank-geoip-topbar .priyank-geoip-btn--accept {
+    background: #ffffff;
+    color: #111827;
+}
+.priyank-geoip-btn--accept:hover {
+    opacity: 0.9;
+}
+.priyank-geoip-btn--decline {
+    background: #f3f4f6;
+    color: #374151;
+    border-color: #d1d5db;
+}
+.priyank-geoip-topbar .priyank-geoip-btn--decline {
+    background: transparent;
+    color: #e5e7eb;
+    border-color: #6b7280;
+}
+.priyank-geoip-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: transparent;
+    border: 0;
+    font-size: 20px;
+    line-height: 1;
+    color: #6b7280;
+    cursor: pointer;
+    padding: 4px 6px;
+}
+</style>
+<div id="priyank-geoip-root"
+     data-resolve-url="<?= $escaper->escapeHtmlAttr((string)$cfg['resolveUrl']) ?>"
+     data-currency-url="<?= $escaper->escapeHtmlAttr((string)$cfg['currencyUrl']) ?>"
+     data-cookie-name="<?= $escaper->escapeHtmlAttr((string)$cfg['cookieName']) ?>"
+     data-cookie-days="<?= $escaper->escapeHtmlAttr((string)$cfg['cookieDays']) ?>"
+     data-first-visit="<?= !empty($cfg['firstVisitOnly']) ? '1' : '0' ?>"
+     data-allow-test="<?= !empty($cfg['allowQueryTest']) ? '1' : '0' ?>"
+></div>
+<script>
+(function () {
+    if (window.__priyankGeoIpInitialized) {
+        return;
+    }
+    window.__priyankGeoIpInitialized = true;
+
+    var root = document.getElementById('priyank-geoip-root');
+    if (!root) {
+        return;
+    }
+
+    var ds = root.dataset;
+    var cookieName = ds.cookieName || 'priyank_geoip_decided';
+    var cookieDays = parseInt(ds.cookieDays || '30', 10) || 30;
+    var firstVisitOnly = ds.firstVisit === '1';
+    var allowTest = ds.allowTest === '1';
+
+    function getCookie(name) {
+        var m = document.cookie.match(new RegExp('(?:^|; )' + name.replace(/([.$?*|{}()[\]\\/+^])/g, '\\$1') + '=([^;]*)'));
+        return m ? decodeURIComponent(m[1]) : null;
+    }
+
+    function setCookie(name, value, days) {
+        var exp = new Date(Date.now() + days * 86400000).toUTCString();
+        document.cookie = name + '=' + encodeURIComponent(value) + '; expires=' + exp + '; path=/; SameSite=Lax';
+    }
+
+    var params = new URLSearchParams(window.location.search);
+
+    // Handle currency handoff parameter after cross-store redirect
+    var pendingCurrency = params.get('priyank_geoip_currency');
+    if (pendingCurrency && ds.currencyUrl) {
+        params.delete('priyank_geoip_currency');
+        var cleanSearch = params.toString();
+        var cleanPath = window.location.pathname + (cleanSearch ? '?' + cleanSearch : '');
+        setCookie(cookieName, 'currency', cookieDays);
+        window.location.replace(
+            ds.currencyUrl + (ds.currencyUrl.indexOf('?') === -1 ? '?' : '&')
+            + 'currency=' + encodeURIComponent(pendingCurrency)
+            + '&target=' + encodeURIComponent(cleanPath)
+        );
+        return;
+    }
+
+    var testCountry = allowTest ? (params.get('priyank_geoip_test') || '') : '';
+    if (firstVisitOnly && !testCountry && getCookie(cookieName)) {
+        return;
+    }
+
+    var url = ds.resolveUrl
+        + (ds.resolveUrl.indexOf('?') === -1 ? '?' : '&')
+        + 'path=' + encodeURIComponent(window.location.pathname + window.location.search);
+    if (testCountry) {
+        url += '&test_country=' + encodeURIComponent(testCountry);
+    }
+
+    function navigateTarget(targetUrl) {
+        setCookie(cookieName, 'accepted', cookieDays);
+        if (targetUrl) {
+            window.location.replace(targetUrl);
+        }
+    }
+
+    function renderPopup(data) {
+        if (!data || !data.popup || !data.target_url) {
+            return;
+        }
+        var p = data.popup;
+        var isTopbar = p.style === 'topbar';
+        var wrap = document.createElement('div');
+        wrap.className = isTopbar ? 'priyank-geoip-topbar' : 'priyank-geoip-backdrop';
+        wrap.setAttribute('role', 'dialog');
+        wrap.setAttribute('aria-modal', isTopbar ? 'false' : 'true');
+
+        var inner = isTopbar ? wrap : document.createElement('div');
+        if (!isTopbar) {
+            inner.className = 'priyank-geoip-modal';
+            var closeBtn = document.createElement('button');
+            closeBtn.type = 'button';
+            closeBtn.className = 'priyank-geoip-close';
+            closeBtn.setAttribute('aria-label', p.decline_label || 'Close');
+            closeBtn.textContent = '\u00d7';
+            closeBtn.addEventListener('click', function () {
+                setCookie(cookieName, 'declined', cookieDays);
+                wrap.remove();
+            });
+            inner.appendChild(closeBtn);
+
+            var titleEl = document.createElement('h3');
+            titleEl.className = 'priyank-geoip-title';
+            titleEl.textContent = p.title || 'Switch Store?';
+            inner.appendChild(titleEl);
+        }
+
+        var msgEl = document.createElement('p');
+        msgEl.className = 'priyank-geoip-msg';
+        msgEl.textContent = p.message || '';
+        inner.appendChild(msgEl);
+
+        var actions = document.createElement('div');
+        actions.className = 'priyank-geoip-actions';
+
+        var declineBtn = document.createElement('button');
+        declineBtn.type = 'button';
+        declineBtn.className = 'priyank-geoip-btn priyank-geoip-btn--decline';
+        declineBtn.textContent = p.decline_label || 'Stay Here';
+        declineBtn.addEventListener('click', function () {
+            setCookie(cookieName, 'declined', cookieDays);
+            wrap.remove();
+        });
+
+        var acceptBtn = document.createElement('button');
+        acceptBtn.type = 'button';
+        acceptBtn.className = 'priyank-geoip-btn priyank-geoip-btn--accept';
+        acceptBtn.textContent = p.accept_label || 'Switch Store';
+        acceptBtn.addEventListener('click', function () {
+            navigateTarget(data.target_url);
+        });
+
+        actions.appendChild(declineBtn);
+        actions.appendChild(acceptBtn);
+        inner.appendChild(actions);
+
+        if (!isTopbar) {
+            wrap.appendChild(inner);
+            wrap.addEventListener('click', function (ev) {
+                if (ev.target === wrap) {
+                    setCookie(cookieName, 'declined', cookieDays);
+                    wrap.remove();
+                }
+            });
+        }
+
+        document.body.appendChild(wrap);
+    }
+
+    window.fetch(url, { credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (data) {
+            if (!data || !data.action || data.action === 'none') {
+                return;
+            }
+            if (data.action === 'redirect' && data.target_url) {
+                navigateTarget(data.target_url);
+            } else if (data.action === 'popup') {
+                renderPopup(data);
+            }
+        })
+        .catch(function () {});
+})();
+</script>
+<?php if (isset($hyvaCsp) && is_object($hyvaCsp) && method_exists($hyvaCsp, 'registerInlineScript')): ?>
+    <?php $hyvaCsp->registerInlineScript() ?>
+<?php endif; ?>

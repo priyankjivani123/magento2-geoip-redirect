@@ -1,0 +1,186 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright (c) 2026 Priyank Jivani. All rights reserved.
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_file.xsd">
+    <system>
+        <tab id="priyank" translate="label" sortOrder="500">
+            <label>Priyank</label>
+        </tab>
+        <section id="priyank_geoip" translate="label" type="text" sortOrder="60" showInDefault="1" showInWebsite="1" showInStore="1">
+            <label>GeoIP Redirect</label>
+            <tab>priyank</tab>
+            <resource>Priyank_GeoIpRedirect::config</resource>
+
+            <!-- 1. General Settings -->
+            <group id="general" translate="label" type="text" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>General Settings</label>
+                <field id="enabled" translate="label comment" type="select" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Enable GeoIP Redirect</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>Enable automatic location detection and store/URL/currency redirection.</comment>
+                </field>
+                <field id="action_mode" translate="label comment" type="select" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Redirect Behavior</label>
+                    <source_model>Priyank\GeoIpRedirect\Model\Config\Source\ActionMode</source_model>
+                    <comment>Choose between an immediate redirect or a visitor confirmation popup.</comment>
+                </field>
+                <field id="first_visit_only" translate="label comment" type="select" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>First Visit Redirect Only</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>When enabled, redirects/prompts only on the first visit and respects manual store switches via cookie.</comment>
+                </field>
+                <field id="cookie_lifetime_days" translate="label comment" type="text" sortOrder="35" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Decision Cookie Lifetime (Days)</label>
+                    <validate>validate-digits validate-greater-than-zero</validate>
+                    <comment>How long to remember the visitor's store choice (default: 30 days).</comment>
+                </field>
+                <field id="enable_store_redirect" translate="label" type="select" sortOrder="40" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Enable Country to Store View Redirect</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="enable_url_redirect" translate="label comment" type="select" sortOrder="50" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Enable Country to Custom URL Redirect</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>Takes priority over Store View redirect when a country matches a custom URL rule.</comment>
+                </field>
+                <field id="enable_currency_switch" translate="label comment" type="select" sortOrder="60" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Enable Country to Currency Switch</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>Automatically updates display currency based on visitor country.</comment>
+                </field>
+                <field id="apply_logic" translate="label" type="select" sortOrder="70" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Apply Redirect Logic To</label>
+                    <source_model>Priyank\GeoIpRedirect\Model\Config\Source\ApplyLogic</source_model>
+                </field>
+            </group>
+
+            <!-- 2. Country to Store View Mapping -->
+            <group id="store_mapping" translate="label" type="text" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="0">
+                <label>Country to Store View Mapping</label>
+                <field id="rules" translate="label comment" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="0">
+                    <label>Store View Rules</label>
+                    <frontend_model>Priyank\GeoIpRedirect\Block\Adminhtml\System\Config\StoreMapping</frontend_model>
+                    <backend_model>Priyank\GeoIpRedirect\Model\Config\Backend\SerializedArray</backend_model>
+                    <comment>Map comma-separated ISO-2 country codes (e.g. DE,AT,CH or IT,SM,VA) to a target Magento Store View.</comment>
+                </field>
+            </group>
+
+            <!-- 3. Country to Custom URL Mapping -->
+            <group id="url_mapping" translate="label" type="text" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Country to Custom URL Mapping</label>
+                <field id="rules" translate="label comment" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Custom URL Rules</label>
+                    <frontend_model>Priyank\GeoIpRedirect\Block\Adminhtml\System\Config\UrlMapping</frontend_model>
+                    <backend_model>Priyank\GeoIpRedirect\Model\Config\Backend\SerializedArray</backend_model>
+                    <comment>Map ISO-2 country codes (e.g. CH,LI) to full URLs (must start with https:// or http://).</comment>
+                </field>
+            </group>
+
+            <!-- 4. Country to Currency Mapping -->
+            <group id="currency_mapping" translate="label" type="text" sortOrder="40" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Country to Currency Mapping</label>
+                <field id="rules" translate="label comment" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Currency Rules</label>
+                    <frontend_model>Priyank\GeoIpRedirect\Block\Adminhtml\System\Config\CurrencyMapping</frontend_model>
+                    <backend_model>Priyank\GeoIpRedirect\Model\Config\Backend\SerializedArray</backend_model>
+                    <comment>Map ISO-2 country codes (e.g. US,CA) to an allowed store currency.</comment>
+                </field>
+            </group>
+
+            <!-- 5. Confirmation Popup Settings -->
+            <group id="popup" translate="label" type="text" sortOrder="50" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Confirmation Popup Settings</label>
+                <field id="style" translate="label" type="select" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Popup Display Style</label>
+                    <source_model>Priyank\GeoIpRedirect\Model\Config\Source\PopupStyle</source_model>
+                </field>
+                <field id="title" translate="label" type="text" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Popup Title</label>
+                </field>
+                <field id="message" translate="label comment" type="textarea" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Popup Message</label>
+                    <comment>Supported placeholders: {country}, {store}, {currency}.</comment>
+                </field>
+                <field id="accept_label" translate="label" type="text" sortOrder="40" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Accept Button Label</label>
+                </field>
+                <field id="decline_label" translate="label" type="text" sortOrder="50" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Decline / Stay Button Label</label>
+                </field>
+            </group>
+
+            <!-- 6. Restrictions, Crawlers & Exceptions -->
+            <group id="restrictions" translate="label" type="text" sortOrder="60" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Restrictions, Crawlers &amp; Exceptions</label>
+                <field id="ignore_bots" translate="label comment" type="select" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Ignore Search Engine Crawlers</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>Never redirect search engine and AI crawlers to protect SEO indexing.</comment>
+                </field>
+                <field id="ignored_user_agents" translate="label comment" type="textarea" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Ignored User Agents (One Per Line)</label>
+                    <comment>Case-insensitive substring match against HTTP User-Agent.</comment>
+                </field>
+                <field id="excluded_urls" translate="label comment" type="textarea" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Excluded URL Paths (One Per Line)</label>
+                    <comment>Paths containing these fragments will never trigger GeoIP redirect.</comment>
+                </field>
+                <field id="specified_urls" translate="label comment" type="textarea" sortOrder="35" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Specified URLs Only (One Per Line)</label>
+                    <comment>Used only when Apply Redirect Logic is set to Specified URLs Only.</comment>
+                </field>
+                <field id="ignored_ips" translate="label comment" type="textarea" sortOrder="40" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Whitelisted / Ignored IPs (One Per Line)</label>
+                    <comment>Supports single IPs (e.g. 203.0.113.10) or IPv4 CIDR ranges (e.g. 203.0.113.0/24).</comment>
+                </field>
+                <field id="blocked_countries" translate="label comment" type="multiselect" sortOrder="50" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Restricted Countries (Optional)</label>
+                    <source_model>Magento\Directory\Model\Config\Source\Country</source_model>
+                    <can_be_empty>1</can_be_empty>
+                    <comment>Visitors from selected countries are redirected to the Blocked Redirect URL below.</comment>
+                </field>
+                <field id="blocked_redirect_url" translate="label comment" type="text" sortOrder="60" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Restricted Countries Redirect URL</label>
+                    <comment>Full URL (https://...) or relative CMS path (e.g. /shipping-restrictions) for restricted countries.</comment>
+                </field>
+            </group>
+
+            <!-- 7. GeoIP Database & Live Tester -->
+            <group id="database" translate="label" type="text" sortOrder="70" showInDefault="1" showInWebsite="0" showInStore="0">
+                <label>GeoIP Database &amp; Testing</label>
+                <field id="detection_source" translate="label comment" type="select" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Detection Source Priority</label>
+                    <source_model>Priyank\GeoIpRedirect\Model\Config\Source\DetectionSource</source_model>
+                    <comment>Auto mode checks Cloudflare/Nginx country headers first (0ms), then falls back to the local MMDB file.</comment>
+                </field>
+                <field id="db_provider" translate="label comment" type="select" sortOrder="20" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>MMDB Database Provider</label>
+                    <source_model>Priyank\GeoIpRedirect\Model\Config\Source\DbProvider</source_model>
+                    <comment>DB-IP Country Lite works with zero API keys; MaxMind GeoLite2 uses your MaxMind license key.</comment>
+                </field>
+                <field id="maxmind_license_key" translate="label comment" type="obscure" sortOrder="30" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>MaxMind License Key</label>
+                    <backend_model>Magento\Config\Model\Config\Backend\Encrypted</backend_model>
+                    <comment>Required only when MMDB Provider is set to MaxMind GeoLite2.</comment>
+                </field>
+                <field id="download_db" translate="label" type="button" sortOrder="40" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>GeoIP Database</label>
+                    <frontend_model>Priyank\GeoIpRedirect\Block\Adminhtml\System\Config\DownloadButton</frontend_model>
+                </field>
+                <field id="test_ip" translate="label" type="button" sortOrder="50" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Test IP Resolution</label>
+                    <frontend_model>Priyank\GeoIpRedirect\Block\Adminhtml\System\Config\TestIpButton</frontend_model>
+                </field>
+                <field id="allow_query_test" translate="label comment" type="select" sortOrder="60" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Allow Storefront Test Parameter (?priyank_geoip_test=XX)</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>Helpful for QA testing on staging (e.g. ?priyank_geoip_test=IT or DE). Disable on production after QA if desired.</comment>
+                </field>
+            </group>
+        </section>
+    </system>
+</config>

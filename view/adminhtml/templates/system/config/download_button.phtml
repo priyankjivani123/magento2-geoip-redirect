@@ -1,0 +1,51 @@
+<?php
+/**
+ * Copyright (c) 2026 Priyank Jivani. All rights reserved.
+ */
+
+/** @var \Priyank\GeoIpRedirect\Block\Adminhtml\System\Config\DownloadButton $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$status = $block->getDbStatus();
+?>
+<div id="priyank-geoip-db-wrap">
+    <button type="button" id="priyank_geoip_download_btn" class="action-default scalable">
+        <span><?= $escaper->escapeHtml(__('Download and Import GeoIP Database')) ?></span>
+    </button>
+    <div id="priyank_geoip_db_status" style="margin-top:8px;font-size:12px;">
+        <?php if (!empty($status['exists'])): ?>
+            <span style="color:#047857;font-weight:600;">
+                <?= $escaper->escapeHtml(sprintf('Installed (%.2f MB) — Updated: %s', $status['size_mb'], $status['updated_at'])) ?>
+            </span>
+        <?php else: ?>
+            <span style="color:#b45309;font-weight:600;">
+                <?= $escaper->escapeHtml(__('Not installed yet. Click the button above or run: php bin/magento priyank:geoip:download')) ?>
+            </span>
+        <?php endif; ?>
+    </div>
+</div>
+<script>
+require(['jquery'], function ($) {
+    $('#priyank_geoip_download_btn').on('click', function () {
+        var btn = $(this);
+        var box = $('#priyank_geoip_db_status');
+        btn.prop('disabled', true);
+        box.html('<span style="color:#1d4ed8;">Downloading and validating MMDB database...</span>');
+        $.ajax({
+            url: '<?= $escaper->escapeJs($block->getAjaxUrl()) ?>',
+            type: 'POST',
+            dataType: 'json',
+            data: { form_key: window.FORM_KEY }
+        }).done(function (res) {
+            if (res && res.success) {
+                box.html('<span style="color:#047857;font-weight:600;">' + $('<div>').text(res.message).html() + '</span>');
+            } else {
+                box.html('<span style="color:#dc2626;font-weight:600;">' + $('<div>').text((res && res.message) || 'Import failed').html() + '</span>');
+            }
+        }).fail(function () {
+            box.html('<span style="color:#dc2626;font-weight:600;">Request failed. Check server logs.</span>');
+        }).always(function () {
+            btn.prop('disabled', false);
+        });
+    });
+});
+</script>

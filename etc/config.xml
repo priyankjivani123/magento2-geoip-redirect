@@ -1,0 +1,45 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright (c) 2026 Priyank Jivani. All rights reserved.
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Store:etc/config.xsd">
+    <default>
+        <priyank_geoip>
+            <general>
+                <enabled>0</enabled>
+                <action_mode>popup</action_mode>
+                <first_visit_only>1</first_visit_only>
+                <cookie_lifetime_days>30</cookie_lifetime_days>
+                <enable_store_redirect>1</enable_store_redirect>
+                <enable_url_redirect>0</enable_url_redirect>
+                <enable_currency_switch>0</enable_currency_switch>
+                <apply_logic>except_excluded</apply_logic>
+            </general>
+            <popup>
+                <style>modal</style>
+                <title>Switch Store &amp; Language?</title>
+                <message>We noticed you are visiting from {country}. Would you like to switch to our {store} store?</message>
+                <accept_label>Switch Store</accept_label>
+                <decline_label>Stay Here</decline_label>
+            </popup>
+            <restrictions>
+                <ignore_bots>1</ignore_bots>
+                <ignored_user_agents>Googlebot&#10;Google-Extended&#10;GoogleOther&#10;Bingbot&#10;Slurp&#10;DuckDuckBot&#10;Baiduspider&#10;YandexBot&#10;Applebot&#10;GPTBot&#10;OAI-SearchBot&#10;ChatGPT-User&#10;ClaudeBot&#10;facebookexternalhit&#10;Twitterbot&#10;LinkedInBot&#10;Slackbot&#10;AhrefsBot&#10;SemrushBot&#10;MJ12bot&#10;Pinterestbot&#10;Lighthouse&#10;Chrome-Lighthouse&#10;GTmetrix</ignored_user_agents>
+                <excluded_urls>/checkout/&#10;/customer/&#10;/rest/&#10;/graphql&#10;/sitemap.xml&#10;/robots.txt&#10;/priyank_geoip/</excluded_urls>
+                <specified_urls>/</specified_urls>
+                <ignored_ips></ignored_ips>
+                <blocked_countries></blocked_countries>
+                <blocked_redirect_url></blocked_redirect_url>
+            </restrictions>
+            <database>
+                <detection_source>auto</detection_source>
+                <db_provider>dbip_lite</db_provider>
+                <maxmind_license_key></maxmind_license_key>
+                <allow_query_test>1</allow_query_test>
+            </database>
+        </priyank_geoip>
+    </default>
+</config>

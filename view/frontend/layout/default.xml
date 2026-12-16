@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright (c) 2026 Priyank Jivani. All rights reserved.
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <referenceContainer name="before.body.end">
+            <block name="priyank.geoip.redirect"
+                   template="Priyank_GeoIpRedirect::geoip.phtml">
+                <arguments>
+                    <argument name="view_model" xsi:type="object">Priyank\GeoIpRedirect\ViewModel\GeoIpConfig</argument>
+                </arguments>
+            </block>
+        </referenceContainer>
+    </body>
+</page>

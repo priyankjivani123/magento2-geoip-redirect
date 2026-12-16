@@ -1,0 +1,51 @@
+<?php
+/**
+ * Copyright (c) 2026 Priyank Jivani. All rights reserved.
+ */
+
+/** @var \Priyank\GeoIpRedirect\Block\Adminhtml\System\Config\TestIpButton $block */
+/** @var \Magento\Framework\Escaper $escaper */
+?>
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+    <input type="text"
+           id="priyank_geoip_test_ip"
+           class="input-text"
+           style="width:200px;"
+           placeholder="e.g. 93.34.12.10 or 8.8.8.8"/>
+    <button type="button" id="priyank_geoip_test_btn" class="action-default scalable">
+        <span><?= $escaper->escapeHtml(__('Test IP')) ?></span>
+    </button>
+</div>
+<div id="priyank_geoip_test_result" style="margin-top:8px;font-size:12px;"></div>
+<script>
+require(['jquery'], function ($) {
+    $('#priyank_geoip_test_btn').on('click', function () {
+        var ip = $.trim($('#priyank_geoip_test_ip').val());
+        var out = $('#priyank_geoip_test_result');
+        if (!ip) {
+            out.html('<span style="color:#b45309;">Enter an IP address to test.</span>');
+            return;
+        }
+        out.html('<span style="color:#1d4ed8;">Resolving IP...</span>');
+        $.ajax({
+            url: '<?= $escaper->escapeJs($block->getAjaxUrl()) ?>',
+            type: 'POST',
+            dataType: 'json',
+            data: { form_key: window.FORM_KEY, ip: ip }
+        }).done(function (res) {
+            if (res && res.success && res.data) {
+                var d = res.data;
+                var msg = 'Country: ' + (d.country_name || 'Unknown') + ' (' + (d.country_code || 'N/A') + ')'
+                    + ' | Source: ' + d.source
+                    + ' | Action: ' + d.action + ' (' + d.reason + ')'
+                    + (d.target_url ? ' | Target: ' + d.target_url : '');
+                out.html('<span style="color:#047857;font-weight:600;">' + $('<div>').text(msg).html() + '</span>');
+            } else {
+                out.html('<span style="color:#dc2626;font-weight:600;">' + $('<div>').text((res && res.message) || 'Lookup failed').html() + '</span>');
+            }
+        }).fail(function () {
+            out.html('<span style="color:#dc2626;font-weight:600;">Test request failed.</span>');
+        });
+    });
+});
+</script>
