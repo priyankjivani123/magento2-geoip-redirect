@@ -109,19 +109,19 @@ class Config
 
     public function getPopupTitle(?int $storeId = null): string
     {
-        $val = (string)($this->scopeConfig->getValue('priyank_geoip/popup/title', ScopeInterface::SCOPE_STORE, $storeId) ?: 'Switch Store & Language?');
+        $val = (string)($this->scopeConfig->getValue('priyank_geoip/popup/title', ScopeInterface::SCOPE_STORE, $storeId) ?: 'Switch Language?');
         return (string)__($val);
     }
 
     public function getPopupMessage(?int $storeId = null): string
     {
-        $val = (string)($this->scopeConfig->getValue('priyank_geoip/popup/message', ScopeInterface::SCOPE_STORE, $storeId) ?: 'We noticed you are visiting from {country}. Would you like to switch to our {store} store?');
+        $val = (string)($this->scopeConfig->getValue('priyank_geoip/popup/message', ScopeInterface::SCOPE_STORE, $storeId) ?: 'We noticed you are visiting from {country}. Would you like to switch to {store} language?');
         return (string)__($val);
     }
 
     public function getPopupAcceptLabel(?int $storeId = null): string
     {
-        $val = (string)($this->scopeConfig->getValue('priyank_geoip/popup/accept_label', ScopeInterface::SCOPE_STORE, $storeId) ?: 'Switch Store');
+        $val = (string)($this->scopeConfig->getValue('priyank_geoip/popup/accept_label', ScopeInterface::SCOPE_STORE, $storeId) ?: 'Switch to {store}');
         return (string)__($val);
     }
 

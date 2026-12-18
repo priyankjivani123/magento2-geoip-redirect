@@ -190,9 +190,13 @@ class RedirectEvaluator
         }
 
         $result['action'] = 'popup';
+        $targetLabel = $this->resolveLocalizedLanguageLabel(
+            $result['target_store_code'],
+            $result['target_store_name'] ?: $result['current_store_code']
+        );
         $replacements = [
             '{country}' => $result['country_name'] ?: $result['country_code'],
-            '{store}' => $result['target_store_name'] ?: $result['current_store_code'],
+            '{store}' => $targetLabel,
             '{currency}' => $result['target_currency'] ?: $result['current_currency'],
         ];
         $result['popup'] = [
@@ -207,6 +211,28 @@ class RedirectEvaluator
             'decline_label' => strtr($this->config->getPopupDeclineLabel($storeId), $replacements),
         ];
         return $result;
+    }
+
+    private function resolveLocalizedLanguageLabel(string $storeCode, string $fallbackName): string
+    {
+        $code = strtolower(trim($storeCode));
+        $prefix = explode('_', $code)[0];
+        $canonical = [
+            'en' => 'English',
+            'uk' => 'English',
+            'us' => 'English',
+            'de' => 'German',
+            'at' => 'German',
+            'ch' => 'German',
+            'it' => 'Italian',
+            'fr' => 'French',
+            'es' => 'Spanish',
+            'nl' => 'Dutch',
+            'pl' => 'Polish',
+            'pt' => 'Portuguese',
+        ];
+        $base = $canonical[$code] ?? $canonical[$prefix] ?? $fallbackName;
+        return (string)__($base);
     }
 
     private function resolveStoreFlagCode(string $storeCode, string $fallbackCountryCode): string

@@ -21,9 +21,9 @@
             <popup>
                 <style>modal</style>
                 <show_flag>1</show_flag>
-                <title>Switch Store &amp; Language?</title>
-                <message>We noticed you are visiting from {country}. Would you like to switch to our {store} store?</message>
-                <accept_label>Switch Store</accept_label>
+                <title>Switch Language?</title>
+                <message>We noticed you are visiting from {country}. Would you like to switch to {store} language?</message>
+                <accept_label>Switch to {store}</accept_label>
                 <decline_label>Stay Here</decline_label>
             </popup>
             <restrictions>
